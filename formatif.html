@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout Pembayaran Minuman</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 40px;
+    }
+
+    .card {
+      max-width: 420px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .order {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    select {
+      width: 100%;
+      padding: 8px;
+      margin: 10px 0;
+    }
+
+    .total {
+      font-weight: bold;
+      margin: 15px 0;
+    }
+
+    .payment-info {
+      display: none;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .payment-info img {
+      width: 160px;
+      margin-top: 10px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 18px;
+      border-radius: 5px;
+      color: white;
+      display: none;
+      animation: fade 3s forwards;
+      z-index: 10;
+    }
+
+    .toast.success { background: #4CAF50; }
+    .toast.error { background: #e74c3c; }
+
+    .blur {
+      filter: blur(2px);
+    }
+
+    @keyframes fade {
+      0% { opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="app">
+  <h2>Checkout Minuman</h2>
+
+  <div class="order">
+    <div>
+      <div>Es Kopi Susu</div>
+      <small>Rp30.000</small>
+    </div>
+
+    <div class="qty-control">
+      <button id="minus">−</button>
+      <span id="qty">1</span>
+      <button id="plus">+</button>
+    </div>
+  </div>
+
+  <div class="total">
+    Total: Rp <span id="total">30000</span>
+  </div>
+
+  <select id="payment">
+    <option value="">-- Pilih Metode Pembayaran --</option>
+    <option value="gopay">Gopay</option>
+    <option value="dana">Dana</option>
+    <option value="ovo">OVO</option>
+  </select>
+
+  <div class="payment-info" id="paymentInfo">
+    <div id="paymentNumber"></div>
+    <img id="qr" alt="QR Code">
+  </div>
+
+  <button class="submit-btn" id="submit" disabled>Submit Pembayaran</button>
+</div>
+
+<div class="toast success" id="toastSuccess">Pembayaran berhasil</div>
+<div class="toast error" id="toastError">Metode pembayaran belum dipilih</div>
+
+<script>
+  const price = 30000;
+  let qty = 1;
+
+  const qtyText = document.getElementById("qty");
+  const totalText = document.getElementById("total");
+  const minus = document.getElementById("minus");
+  const plus = document.getElementById("plus");
+  const payment = document.getElementById("payment");
+  const paymentInfo = document.getElementById("paymentInfo");
+  const paymentNumber = document.getElementById("paymentNumber");
+  const qr = document.getElementById("qr");
+  const submit = document.getElementById("submit");
+  const app = document.getElementById("app");
+
+  function updateTotal() {
+    totalText.textContent = price * qty;
+  }
+
+  minus.onclick = () => {
+    if (qty > 1) {
+      qty--;
+      qtyText.textContent = qty;
+      updateTotal();
+    }
+  };
+
+  plus.onclick = () => {
+    if (qty < 10) {
+      qty++;
+      qtyText.textContent = qty;
+      updateTotal();
+    }
+  };
+
+  payment.onchange = () => {
+    if (!payment.value) {
+      paymentInfo.style.display = "none";
+      submit.disabled = true;
+      return;
+    }
+
+    paymentInfo.style.display = "block";
+    submit.disabled = false;
+
+    const data = {
+      gopay: "0812-0000-1111",
+      dana: "0857-2222-3333",
+      ovo: "0899-4444-5555"
+    };
+
+    paymentNumber.textContent = "No Pembayaran: " + data[payment.value];
+    qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + data[payment.value];
+  };
+
+  submit.onclick = () => {
+    if (!payment.value) {
+      showToast("error");
+      return;
+    }
+    showToast("success");
+    resetForm();
+  };
+
+  function showToast(type) {
+    const toast = type === "success"
+      ? document.getElementById("toastSuccess")
+      : document.getElementById("toastError");
+
+    toast.style.display = "block";
+    app.classList.add("blur");
+
+    setTimeout(() => {
+      toast.style.display = "none";
+      app.classList.remove("blur");
+    }, 3000);
+  }
+
+  function resetForm() {
+    qty = 1;
+    qtyText.textContent = 1;
+    updateTotal();
+    payment.value = "";
+    paymentInfo.style.display = "none";
+    submit.disabled = true;
+  }
+</script>
+
+</body>
+</html>
